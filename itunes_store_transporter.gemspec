@@ -13,15 +13,15 @@ Gem::Specification.new do |s|
   s.authors     = ["Skye Shaw"]
   s.email       = "skye.shaw@gmail.com"
   s.executables  << "itms"
-  s.test_files  = Dir["spec/**/*.*"]
   s.extra_rdoc_files = %w[README.rdoc Changes]
-  s.files       = Dir["lib/**/*.rb"] + s.test_files + s.extra_rdoc_files
+  s.files       = Dir["lib/**/*.rb", "spec/**/*.*"] + s.extra_rdoc_files
   s.homepage    = "http://github.com/sshaw/itunes_store_transporter"
   s.license     = "MIT"
-  s.add_dependency "childprocess", "~> 0.3.2"
+  s.add_dependency "childprocess", "~> 5.1"
   s.add_dependency "optout", "~> 0.0.2"
-  s.add_dependency "rexml", "~> 3.2"
+  s.add_dependency "rexml"
+  s.add_dependency "net-smtp"
   s.add_development_dependency "rake", "~> 13.0"
-  s.add_development_dependency "rspec", "~> 3.12"
+  s.add_development_dependency "rspec", "~> 3.13"
   s.add_development_dependency "rspec-its", "~> 1.3"
 end

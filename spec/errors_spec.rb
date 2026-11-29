@@ -2,12 +2,15 @@ require "spec_helper"
 
 describe ITunes::Store::Transporter::TransporterMessage do
   subject { ITunes::Store::Transporter::TransporterMessage.new("some message", 1) }
-  its(:code) { should == 1 }
-  its(:message) { should == "some message" }
+
+  it "has the expected code and message" do
+    expect(subject.code).to eq 1
+    expect(subject.message).to eq "some message"
+  end
 
   describe "#to_s" do
     it "includes the code and message" do
-      subject.to_s.should == "some message (1)"
+      expect(subject.to_s).to eq "some message (1)"
     end
   end
 
@@ -26,11 +29,16 @@ describe ITunes::Store::Transporter::TransporterMessage do
 
         context "code #{code}" do
           subject { described_class.new("", code) }
-          its(method) { should be true }
-          its(:validation_error?) { should be true }
+
+          it "returns true for #{method} and #validation_error?" do
+            expect(subject.public_send(method)).to be true
+            expect(subject.validation_error?).to be true
+          end
 
           (method_codes.keys - [method]).each do |other|
-            its(other) { should be false }
+            it "returns false for #{other}" do
+              expect(subject.public_send(other)).to be false
+            end
           end
         end
       end
@@ -41,12 +49,15 @@ end
 describe ITunes::Store::Transporter::ExecutionError do
   subject { described_class.new(messages, 1) }
   let(:messages) { 2.times.inject([]) { |err, i| err << ITunes::Store::Transporter::TransporterMessage.new("message #{i}", i) } }
-  its(:exitstatus) { should == 1 }
-  its(:errors) { should == messages }
+
+  it "has the expected exitstatus and errors" do
+    expect(subject.exitstatus).to eq 1
+    expect(subject.errors).to eq messages
+  end
 
   describe "#to_s" do
     it "includes each messages and its code" do
-      subject.to_s.should == "message 0 (0), message 1 (1)"
+      expect(subject.to_s).to eq "message 0 (0), message 1 (1)"
     end
   end
 end

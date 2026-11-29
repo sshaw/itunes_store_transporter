@@ -65,14 +65,20 @@ describe ITunes::Store::Transporter::OutputParser do
 
       describe "the first error" do
         subject { @parser.errors.first }
-        its(:code) { should == 4000 }
-        its(:message) { should == "This is error 4000" }
+
+        it "has the expected code and message" do
+          expect(subject.code).to eq 4000
+          expect(subject.message).to eq "This is error 4000"
+        end
       end
 
       describe "the second error" do
         subject { @parser.errors.last }
-        its(:code) { should == 5000 }
-        its(:message) { should == "This is error 5000" }
+
+        it "has the expected code and message" do
+          expect(subject.code).to eq 5000
+          expect(subject.message).to eq "This is error 5000"
+        end
       end
     end
 
@@ -81,7 +87,7 @@ describe ITunes::Store::Transporter::OutputParser do
 
       it "does not include duplicates" do
         errors = @parser.errors.map { |e| e.message }
-        errors.should == ["Error 1", "Error 2", "Error 3"]
+        expect(errors).to eq ["Error 1", "Error 2", "Error 3"]
       end
     end
   end
@@ -101,8 +107,11 @@ describe ITunes::Store::Transporter::OutputParser do
 
     describe "the warning" do
       subject { @parser.warnings.first }
-      its(:code) { should == 4010 }
-      its(:message) { should == "You've been warned!" }
+
+      it "has the expected code and message" do
+        expect(subject.code).to eq 4010
+        expect(subject.message).to eq "You've been warned!"
+      end
     end
   end
 end

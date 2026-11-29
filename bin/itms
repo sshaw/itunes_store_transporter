@@ -258,7 +258,8 @@ def load_config(command)
   path = File.join(home, CONFIG_FILE_NAME)
   return {} unless File.file?(path)
 
-  config = YAML.load_file(path)
+  # Psych 4+ (Ruby 3.1+, which introduced unsafe_load_file) disables YAML aliases by default
+  config = YAML.respond_to?(:unsafe_load_file) ? YAML.load_file(path, :aliases => true) : YAML.load_file(path)
   return {} unless config
 
   # Get the global defaults. select() returns an aray on Ruby < 1.9

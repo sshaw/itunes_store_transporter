@@ -34,7 +34,7 @@ shared_examples_for "a boolean transporter option" do |option, expected|
 
   context "when false" do
     it "does not create the command line argument" do
-      allow_any_instance_of(ITunes::Store::Transporter::Shell).to receive(:exec) { |shell, arg| expect(arg).not_to include(*expected); 0 }
+      allow_any_instance_of(ITunes::Store::Transporter::Shell).to receive(:exec) { |_instance, *arg| expect(arg.first).not_to include(*expected); 0 }
       subject.run(options.merge(option => false))
     end
   end
@@ -83,7 +83,7 @@ shared_examples_for "a subclass of Command::Base" do
       ENV["PROGRAMFILES"] = "C:\\"
       shell = ITunes::Store::Transporter::Shell
       expect_shell_args("-WONoPause", "true")
-      shell.stub(:windows? => true)
+      allow(shell).to receive(:windows?).and_return(true)
       subject.run(options)
     end
   end
@@ -103,7 +103,7 @@ shared_examples_for "a subclass of Command::Base" do
         let(:print?) { true }
 
         it "prints to stderr" do
-          $stderr.string.chomp.should == "ERR 1"
+          expect($stderr.string.chomp).to eq "ERR 1"
         end
       end
 
@@ -131,7 +131,7 @@ shared_examples_for "a subclass of Command::Base" do
         let(:print?) { true }
 
         it "prints to stdout" do
-          $stdout.string.chomp.should == "OUT 1"
+          expect($stdout.string.chomp).to eq "OUT 1"
         end
       end
 
@@ -148,8 +148,8 @@ shared_examples_for "a subclass of Command::Base" do
   context "when successful" do
     it "calls #handle_success" do
       mock_output(:exit => 0)
-      subject.should_receive(:handle_success)
-      subject.should_not_receive(:handle_error)
+      expect(subject).to receive(:handle_success)
+      expect(subject).not_to receive(:handle_error)
       subject.run(options)
     end
   end
@@ -157,15 +157,15 @@ shared_examples_for "a subclass of Command::Base" do
   context "when not successful" do
     it "calls #handler_error" do
       mock_output(:exit => 1)
-      subject.should_receive(:handle_error)
-      subject.should_not_receive(:handle_success)
+      expect(subject).to receive(:handle_error)
+      expect(subject).not_to receive(:handle_success)
       subject.run(options)
     end
 
     context "when an error is output to stderr" do
       it "raises an ExecutionError" do
         mock_output(:exit => 1, :stderr => "stderr.errors")
-        lambda { subject.run(options) }.should raise_error { |e|
+        expect { subject.run(options) }.to raise_error { |e|
           expect(e).to be_a(ITunes::Store::Transporter::ExecutionError)
 
           expect(e.exitstatus).to eq 1
@@ -364,7 +364,7 @@ describe ITunes::Store::Transporter::Command::Lookup do
   # Fake the directory iTMSTransporter creates for the metadata
   before(:each) do
     @tmpdir = Dir.mktmpdir
-    Dir.stub(:mktmpdir => @tmpdir)
+    allow(Dir).to receive(:mktmpdir).and_return(@tmpdir)
 
     id = options[:vendor_id] || options[:apple_id]
     @package = File.join(@tmpdir, "#{id}.itmsp")
@@ -431,7 +431,7 @@ describe ITunes::Store::Transporter::Command::Schema do
     context "when successful" do
       it "returns the requested schema" do
         mock_output(:stdout => [ "<x>Film Schema</x>" ], :stderr => "stderr.info")
-        subject.run(options).should == "<x>Film Schema</x>"
+        expect(subject.run(options)).to eq "<x>Film Schema</x>"
       end
     end
   end
@@ -622,7 +622,7 @@ describe ITunes::Store::Transporter::Command::Verify do
     describe ":verify_assets" do
       context "when true" do
         it "does not create the command line argument" do
-          allow_any_instance_of(ITunes::Store::Transporter::Shell).to receive(:exec) { |shell, arg| expect(arg).not_to include("-disableAssetVerification"); 0 }
+          allow_any_instance_of(ITunes::Store::Transporter::Shell).to receive(:exec) { |_instance, *arg| expect(arg.first).not_to include("-disableAssetVerification"); 0 }
           subject.run(options.merge(:verify_assets => true))
         end
       end
@@ -648,35 +648,35 @@ describe ITunes::Store::Transporter::Command::Version do
     context "when the version is major" do
       it "returns the version" do
         mock_output(:stdout => output_version("1"))
-        subject.run.should == "1"
+        expect(subject.run).to eq "1"
       end
     end
 
     context "when the version is major.minor" do
       it "returns the version" do
         mock_output(:stdout => output_version("1.10"))
-        subject.run.should == "1.10"
+        expect(subject.run).to eq "1.10"
       end
     end
 
     context "when the version is major.minor.release" do
       it "returns the version" do
         mock_output(:stdout => output_version("1.10.100"))
-        subject.run.should == "1.10.100"
+        expect(subject.run).to eq "1.10.100"
       end
     end
 
     context "when the version is major.minor.release.build format" do
       it "returns the version" do
         mock_output(:stdout => output_version("1.10.100.1234"))
-        subject.run.should == "1.10.100.1234"
+        expect(subject.run).to eq "1.10.100.1234"
       end
     end
 
     context "when the version it's somthing else" do
       it "returns 'Unknown'" do
         mock_output(:stdout => ["bad version here"])
-        subject.run.should == "Unknown"
+        expect(subject.run).to eq "Unknown"
       end
     end
   end

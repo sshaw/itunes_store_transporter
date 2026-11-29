@@ -1,5 +1,4 @@
 require "rspec"
-require "rspec/its"
 require "yaml"
 require "tempfile"
 require "fileutils"
@@ -18,8 +17,8 @@ module SpecHelper
 
   def expect_shell_args(*expected)
     output = expected.last.is_a?(Hash) ? expected.pop : {}
-    allow_any_instance_of(ITunes::Store::Transporter::Shell).to receive(:exec) do |shell, argv, &block|
-      expect(argv).to include(*expected)
+    allow_any_instance_of(ITunes::Store::Transporter::Shell).to receive(:exec) do |_instance, *args, &block|
+      expect(args.first).to include(*expected)
 
       [:stdout, :stderr].each do |fd|
         next unless output[fd]
@@ -48,7 +47,7 @@ module SpecHelper
       outputs << [ lines, fd ]
     end
 
-    allow_any_instance_of(ITunes::Store::Transporter::Shell).to receive(:exec) do |shell, argv, &block|
+    allow_any_instance_of(ITunes::Store::Transporter::Shell).to receive(:exec) do |_instance, *options, &block|
       outputs.each do |lines, fd|
         lines.each { |line| block.call(line, fd) }
       end
@@ -83,14 +82,4 @@ end
 
 RSpec.configure do |config|
   config.include(SpecHelper)
-  
-  # Enable old should syntax for backward compatibility
-  config.expect_with :rspec do |c|
-    c.syntax = [:should, :expect]
-  end
-  
-  # Enable old mock syntax for backward compatibility  
-  config.mock_with :rspec do |c|
-    c.syntax = [:should, :expect]
-  end
 end

@@ -14,7 +14,7 @@ shared_examples_for "a transporter method" do
     allow(s).to receive(:run)
 
     klass = ITunes::Store::Transporter::Command.const_get(command)
-    klass.should_receive(:new).with(config, defaults).and_return(s)
+    expect(klass).to receive(:new).with(config, defaults).and_return(s)
 
     described_class.new(config.merge(defaults)).send(method, options)
   end
@@ -24,7 +24,7 @@ shared_examples_for "a transporter method without a package argument" do
   it_behaves_like "a transporter method"
 
   it "executes the underlying command" do
-    ITunes::Store::Transporter::Command.const_get(command).any_instance.should_receive(:run).with(options)
+    expect_any_instance_of(ITunes::Store::Transporter::Command.const_get(command)).to receive(:run).with(options)
     subject.send(method, options)
   end
 end
@@ -33,7 +33,7 @@ shared_examples_for "a transporter method with a package argument" do
   it_behaves_like "a transporter method"
 
   it "executes the underlying command" do
-    ITunes::Store::Transporter::Command.const_get(command).any_instance.should_receive(:run).with(:package => "package.itmsp")
+    expect_any_instance_of(ITunes::Store::Transporter::Command.const_get(command)).to receive(:run).with(:package => "package.itmsp")
     subject.send(method, "package.itmsp")
   end
 end
@@ -57,7 +57,7 @@ describe ITunes::Store::Transporter::ITMSTransporter do
     it_behaves_like "a transporter method without a package argument"
 
     it "executes the underlying command" do
-      ITunes::Store::Transporter::Command::Lookup.any_instance.should_receive(:run)
+      expect_any_instance_of(ITunes::Store::Transporter::Command::Lookup).to receive(:run)
       subject.lookup
     end
   end
